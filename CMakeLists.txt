@@ -10,7 +10,7 @@ set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
-add_executable(CursorInputSwitch WIN32
+add_executable(CursorInputSwitch
     main.cpp
     inputswitcher.h
     inputswitcher.cpp

@@ -38,7 +38,7 @@ void InputSwitcher::createTrayIcon()
     // 创建系统托盘图标
     trayIcon = new QSystemTrayIcon(this);
     trayIcon->setIcon(QApplication::style()->standardIcon(QStyle::SP_ComputerIcon));
-    trayIcon->setToolTip("输入法自动切换\n箭头→自动英语\nI型→点击中文");
+    trayIcon->setToolTip("输入法自动切换\n箭头光标→英语\nI型光标→中文");
 
     // 创建右键菜单
     trayMenu = new QMenu();
@@ -51,9 +51,10 @@ void InputSwitcher::createTrayIcon()
     // 显示启动消息
     trayIcon->showMessage(
         "输入法自动切换",
-        "程序已启动\n箭头光标→自动切换英语\nI型光标→点击切换中文\n排除: obsidian.exe, firefox.exe",
+        "程序已启动\n箭头光标→英语\nI型光标→中文\n排除: obsidian.exe, firefox.exe",
         QSystemTrayIcon::Information,
-        3000);
+        3000
+        );
 }
 
 void InputSwitcher::installMouseHook()
@@ -76,18 +77,16 @@ void InputSwitcher::uninstallMouseHook()
 
 LRESULT CALLBACK InputSwitcher::mouseProc(int nCode, WPARAM wParam, LPARAM lParam)
 {
-    if (nCode >= 0) {
-        if (wParam == WM_MOUSEMOVE || wParam == WM_LBUTTONDOWN) {
-            if (instance) {
-                instance->handleMouseEvent(wParam);
-            }
+    if (nCode >= 0 && wParam == WM_LBUTTONDOWN) {
+        if (instance) {
+            instance->handleMouseClick();
         }
     }
 
     return CallNextHookEx(nullptr, nCode, wParam, lParam);
 }
 
-void InputSwitcher::handleMouseEvent(WPARAM eventType)
+void InputSwitcher::handleMouseClick()
 {
     // 获取当前进程名
     QString processName = getCurrentProcessName();
@@ -100,23 +99,11 @@ void InputSwitcher::handleMouseEvent(WPARAM eventType)
     // 获取光标类型
     int cursorType = getCursorType();
 
-    static int lastCursorType = 0;
-
-    // 箭头光标：鼠标移动时自动切换
-    if (eventType == WM_MOUSEMOVE && cursorType == 32512) { // IDC_ARROW
-        if (cursorType != lastCursorType) {
-            switchToEnglish();
-            lastCursorType = cursorType;
-        }
-    }
-    // I型光标：鼠标左键点击时切换
-    else if (eventType == WM_LBUTTONDOWN && cursorType == 32513) { // IDC_IBEAM
+    // 根据光标类型切换输入法
+    if (cursorType == 32512) { // IDC_ARROW
+        switchToEnglish();
+    } else if (cursorType == 32513) { // IDC_IBEAM
         switchToChinese();
-        lastCursorType = cursorType;
-    }
-    // 其他情况更新光标类型
-    else if (eventType == WM_MOUSEMOVE && cursorType != lastCursorType) {
-        lastCursorType = cursorType;
     }
 }
 
@@ -182,8 +169,8 @@ void InputSwitcher::switchToEnglish()
     HWND hwnd = GetForegroundWindow();
     if (hwnd) {
         // 英语(美国) 键盘布局标识符
-        HKL hkl = (HKL) 0x04090409;
-        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM) hkl);
+        HKL hkl = (HKL)0x04090409;
+        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM)hkl);
     }
 }
 
@@ -192,7 +179,7 @@ void InputSwitcher::switchToChinese()
     HWND hwnd = GetForegroundWindow();
     if (hwnd) {
         // 中文(简体) 键盘布局标识符
-        HKL hkl = (HKL) 0x08040804;
-        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM) hkl);
+        HKL hkl = (HKL)0x08040804;
+        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM)hkl);
     }
 }

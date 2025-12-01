@@ -1,4 +1,5 @@
-//这个版本是切换为中文需要点击, 切换为英文不需要点击, 移除了黑窗
+//这个版本中英文切换都需要点击鼠标, 移除了控制台窗口
+
 #include <QApplication>
 #include "inputswitcher.h"
 

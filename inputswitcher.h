@@ -1,9 +1,9 @@
 #ifndef INPUTSWITCHER_H
 #define INPUTSWITCHER_H
 
-#include <QMenu>
 #include <QObject>
 #include <QSystemTrayIcon>
+#include <QMenu>
 #include <QTimer>
 #include <Windows.h>
 
@@ -20,7 +20,7 @@ private:
     void uninstallMouseHook();
     static LRESULT CALLBACK mouseProc(int nCode, WPARAM wParam, LPARAM lParam);
 
-    void handleMouseEvent(WPARAM eventType);
+    void handleMouseClick();
     QString getCurrentProcessName();
     bool isExcludedProcess(const QString &processName);
     int getCursorType();
