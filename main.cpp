@@ -1,5 +1,4 @@
-
-//000000000000000
+//0000000000000009999999999988888888888888888
 #include <QApplication>
 #include "inputswitcher.h"
 
