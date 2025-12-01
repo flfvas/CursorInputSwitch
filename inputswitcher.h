@@ -1,9 +1,9 @@
 #ifndef INPUTSWITCHER_H
 #define INPUTSWITCHER_H
 
+#include <QMenu>
 #include <QObject>
 #include <QSystemTrayIcon>
-#include <QMenu>
 #include <QTimer>
 #include <Windows.h>
 

@@ -1,18 +1,11 @@
 #include "inputswitcher.h"
 #include <QApplication>
-#include <QMessageBox>
 #include <QDebug>
+#include <QMessageBox>
 #include <Psapi.h>
-
-
 
 #include <QStyle>
 #include <QSystemTrayIcon>
-
-
-
-
-
 
 InputSwitcher *InputSwitcher::instance = nullptr;
 
@@ -60,8 +53,7 @@ void InputSwitcher::createTrayIcon()
         "输入法自动切换",
         "程序已启动\n箭头光标→自动切换英语\nI型光标→点击切换中文\n排除: obsidian.exe, firefox.exe",
         QSystemTrayIcon::Information,
-        3000
-        );
+        3000);
 }
 
 void InputSwitcher::installMouseHook()
@@ -190,8 +182,8 @@ void InputSwitcher::switchToEnglish()
     HWND hwnd = GetForegroundWindow();
     if (hwnd) {
         // 英语(美国) 键盘布局标识符
-        HKL hkl = (HKL)0x04090409;
-        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM)hkl);
+        HKL hkl = (HKL) 0x04090409;
+        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM) hkl);
     }
 }
 
@@ -200,7 +192,7 @@ void InputSwitcher::switchToChinese()
     HWND hwnd = GetForegroundWindow();
     if (hwnd) {
         // 中文(简体) 键盘布局标识符
-        HKL hkl = (HKL)0x08040804;
-        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM)hkl);
+        HKL hkl = (HKL) 0x08040804;
+        PostMessage(hwnd, WM_INPUTLANGCHANGEREQUEST, 0, (LPARAM) hkl);
     }
 }
