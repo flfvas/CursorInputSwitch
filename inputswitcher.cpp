@@ -6,6 +6,19 @@
 
 #include <QStyle>
 #include <QSystemTrayIcon>
+#include <chrono>
+
+
+
+
+
+
+
+
+
+
+
+
 
 InputSwitcher *InputSwitcher::instance = nullptr;
 
@@ -14,6 +27,8 @@ InputSwitcher::InputSwitcher(QObject *parent)
     , mouseHook(nullptr)
     , trayIcon(nullptr)
     , trayMenu(nullptr)
+    , lastClickTime(0)
+    , clickCount(0)
 {
     instance = this;
 
@@ -38,7 +53,7 @@ void InputSwitcher::createTrayIcon()
     // 创建系统托盘图标
     trayIcon = new QSystemTrayIcon(this);
     trayIcon->setIcon(QApplication::style()->standardIcon(QStyle::SP_ComputerIcon));
-    trayIcon->setToolTip("输入法自动切换\n箭头→自动英语\nI型+Ctrl+左键→中文");
+    trayIcon->setToolTip("输入法自动切换\n箭头→自动英语\nI型+双击→中文");
 
     // 创建右键菜单
     trayMenu = new QMenu();
@@ -51,7 +66,7 @@ void InputSwitcher::createTrayIcon()
     // 显示启动消息
     trayIcon->showMessage(
         "输入法自动切换",
-        "程序已启动\n箭头光标→自动切换英语\nI型光标+Ctrl+左键→切换中文\n排除: obsidian.exe, firefox.exe",
+        "程序已启动\n箭头光标→自动切换英语\nI型光标+双击→切换中文\n排除: obsidian.exe, firefox.exe",
         QSystemTrayIcon::Information,
         3000);
 }
@@ -109,12 +124,28 @@ void InputSwitcher::handleMouseEvent(WPARAM eventType)
             lastCursorType = cursorType;
         }
     }
-    // I型光标：Ctrl+鼠标左键点击时切换
+    // I型光标：双击鼠标左键时切换
     else if (eventType == WM_LBUTTONDOWN && cursorType == 32513) { // IDC_IBEAM
-        // 检查Ctrl键是否按下
-        if (GetAsyncKeyState(VK_CONTROL) & 0x8000) {
-            switchToChinese();
+        // 获取当前时间（毫秒）
+        auto now = std::chrono::steady_clock::now();
+        auto currentTime = std::chrono::duration_cast<std::chrono::milliseconds>(
+                               now.time_since_epoch()).count();
+
+        // Windows 双击时间间隔（默认500ms）
+        UINT doubleClickTime = GetDoubleClickTime();
+
+        // 判断是否为双击
+        if (currentTime - lastClickTime <= doubleClickTime) {
+            clickCount++;
+            if (clickCount >= 2) {
+                switchToChinese();
+                clickCount = 0;
+            }
+        } else {
+            clickCount = 1;
         }
+
+        lastClickTime = currentTime;
         lastCursorType = cursorType;
     }
     // 其他情况更新光标类型

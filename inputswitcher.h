@@ -16,6 +16,10 @@ public:
     ~InputSwitcher();
 
 private:
+    long long lastClickTime;  // 上次点击时间
+    int clickCount;           // 点击计数
+
+private:
     void installMouseHook();
     void uninstallMouseHook();
     static LRESULT CALLBACK mouseProc(int nCode, WPARAM wParam, LPARAM lParam);
